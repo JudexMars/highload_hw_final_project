@@ -1,0 +1,10 @@
+$ curl -fsS -H 'Host: pulse.test' http://192.168.58.2/analyze | python3 -m json.tool
+{
+    "timestamp": 1797882477319,
+    "cpu": 51.65,
+    "rps": 483.91,
+    "forecast_cpu": 50.40999999999998,
+    "forecast_rps": 499.73119999999994,
+    "samples": 50,
+    "anomaly": false
+}

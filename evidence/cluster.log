@@ -1,0 +1,6 @@
+$ kubectl get nodes && minikube -p final-project version
+NAME                STATUS   ROLES           AGE   VERSION
+final-project       Ready    control-plane   15d   v1.37.0
+final-project-m02   Ready    <none>          15d   v1.37.0
+minikube version: v1.39.0
+commit: 7a9f6a841470a207de8cf4bafcccee0969d8ba10

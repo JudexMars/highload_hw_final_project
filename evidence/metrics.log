@@ -1,0 +1,8 @@
+$ curl -fsS -H 'Host: pulse.test' http://192.168.58.2/metrics | grep -E '^analyze_(anomalies|requests|duration_seconds_(sum|count))'
+analyze_anomalies_total 637
+analyze_duration_seconds_sum{method="GET"} 0.036807509999999995
+analyze_duration_seconds_count{method="GET"} 15
+analyze_duration_seconds_sum{method="POST"} 3.4101532479999985
+analyze_duration_seconds_count{method="POST"} 6942
+analyze_requests_total{code="200",method="GET"} 15
+analyze_requests_total{code="200",method="POST"} 6942

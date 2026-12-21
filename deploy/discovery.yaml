@@ -1,0 +1,21 @@
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: discover-analyzers
+rules:
+  - apiGroups: [""]
+    resources: ["pods"]
+    verbs: ["get", "list", "watch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: discover-analyzers
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: discover-analyzers
+subjects:
+  - kind: ServiceAccount
+    name: pulse-prometheus-server
+    namespace: highload

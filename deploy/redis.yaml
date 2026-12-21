@@ -1,0 +1,18 @@
+image:
+  registry: docker.io
+  pullPolicy: IfNotPresent
+architecture: standalone
+auth:
+  enabled: false
+master:
+  kind: Deployment
+  persistence:
+    enabled: false
+  resources:
+    requests: {cpu: 100m, memory: 192Mi}
+    limits: {cpu: "2", memory: 384Mi}
+commonConfiguration: |-
+  appendonly no
+  save ""
+  maxmemory 128mb
+  maxmemory-policy volatile-lru

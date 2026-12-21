@@ -1,0 +1,15 @@
+$ go test -race -v -count=1 ./...
+=== RUN   TestStrictThreshold
+--- PASS: TestStrictThreshold (0.00s)
+=== RUN   TestSynthetic
+    analysis_test.go:66: n=5000 after warmup=50, seed=42; 100% - MAPE: CPU 96.22%, RPS 96.25%
+    analysis_test.go:67: detected 50/50 spikes; false positives 408/4950 (8.24%)
+--- PASS: TestSynthetic (2.61s)
+=== RUN   TestSimultaneousWriters
+--- PASS: TestSimultaneousWriters (0.03s)
+=== RUN   TestWindowAndCacheAcrossReplicas
+--- PASS: TestWindowAndCacheAcrossReplicas (0.07s)
+=== RUN   TestConcurrentCacheFill
+--- PASS: TestConcurrentCacheFill (0.01s)
+PASS
+ok  	github.com/JudexMars/highload_hw_final_project	4.167s

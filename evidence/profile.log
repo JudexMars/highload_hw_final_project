@@ -1,0 +1,21 @@
+File: service
+Build ID: ea2694f652cf4b79aeace4dd5a2238a00be22225
+Type: cpu
+Time: 2026-12-21 22:47:38 MSK
+Duration: 30s, Total samples = 2600ms ( 8.67%)
+Showing nodes accounting for 1350ms, 51.92% of 2600ms total
+Dropped 199 nodes (cum <= 13ms)
+Showing top 12 nodes out of 247
+      flat  flat%   sum%        cum   cum%
+     680ms 26.15% 26.15%      680ms 26.15%  internal/runtime/syscall.Syscall6
+     300ms 11.54% 37.69%      300ms 11.54%  runtime.futex
+      80ms  3.08% 40.77%       80ms  3.08%  runtime.memclrNoHeapPointers
+      40ms  1.54% 42.31%       50ms  1.92%  reflect.(*rtype).Name
+      40ms  1.54% 43.85%       40ms  1.54%  runtime.madvise
+      30ms  1.15% 45.00%      350ms 13.46%  encoding/json.(*decodeState).object
+      30ms  1.15% 46.15%       80ms  3.08%  encoding/json.checkValid
+      30ms  1.15% 47.31%      140ms  5.38%  encoding/json.indirect
+      30ms  1.15% 48.46%       30ms  1.15%  encoding/json.stateInString
+      30ms  1.15% 49.62%       30ms  1.15%  reflect.Value.Elem
+      30ms  1.15% 50.77%       30ms  1.15%  runtime.(*spanSet).pop
+      30ms  1.15% 51.92%       30ms  1.15%  strconv.ryuDigits

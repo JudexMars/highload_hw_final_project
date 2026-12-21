@@ -1,0 +1,5 @@
+$ docker images analyzer:lab && kubectl -n highload get ingress
+IMAGE          ID             DISK USAGE   CONTENT SIZE   EXTRA
+analyzer:lab   f8c3b3c16894       13.3MB         3.67MB
+NAME       CLASS   HOSTS        ADDRESS        PORTS   AGE
+analyzer   nginx   pulse.test   192.168.58.2   80      3m25s

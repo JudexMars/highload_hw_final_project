@@ -1,0 +1,6 @@
+$ curl -fsS http://127.0.0.1:19093/api/v2/alerts | python3 -c 'import json,sys
+for a in json.load(sys.stdin):
+    print(a["labels"], a["status"]["state"], a["updatedAt"])
+    print(a["annotations"]["summary"], a["receivers"])'
+{'alertname': 'AnomalyBurst', 'severity': 'warning'} active 2026-12-21T19:48:05.644Z
+Больше пяти аномалий за минуту [{'name': 'local'}]

@@ -1,0 +1,69 @@
+rbac:
+  create: false
+configmapReload:
+  prometheus:
+    enabled: false
+server:
+  persistentVolume:
+    enabled: false
+  retention: 8h
+  global:
+    scrape_interval: 5s
+    scrape_timeout: 4s
+    evaluation_interval: 5s
+  namespaces: [highload]
+  alertmanagers:
+    - static_configs:
+        - targets: ["pulse-alertmanager:9093"]
+alertmanager:
+  enabled: true
+  configmapReload: {enabled: false}
+  image: {repository: prom/alertmanager, tag: v0.28.1}
+  persistence:
+    enabled: false
+  config:
+    route:
+      receiver: local
+      group_wait: 5s
+      group_interval: 30s
+      repeat_interval: 1h
+    receivers:
+      - name: local
+prometheus-node-exporter:
+  enabled: false
+prometheus-pushgateway:
+  enabled: false
+kube-state-metrics:
+  enabled: false
+scrapeConfigs:
+  kubernetes-api-servers: {enabled: false}
+  kubernetes-nodes: {enabled: false}
+  kubernetes-nodes-cadvisor: {enabled: false}
+  kubernetes-service-endpoints: {enabled: false}
+  kubernetes-service-endpoints-slow: {enabled: false}
+  kubernetes-services: {enabled: false}
+  kubernetes-pods: {enabled: false}
+  kubernetes-pods-slow: {enabled: false}
+  prometheus-pushgateway: {enabled: false}
+  analyzer:
+    kubernetes_sd_configs:
+      - role: pod
+        namespaces:
+          names: [highload]
+    relabel_configs:
+      - source_labels: [__meta_kubernetes_pod_label_app, __meta_kubernetes_pod_container_port_name, __meta_kubernetes_pod_ready]
+        regex: "analyzer;http;true"
+        action: keep
+      - source_labels: [__meta_kubernetes_pod_name]
+        target_label: pod
+serverFiles:
+  alerting_rules.yml:
+    groups:
+      - name: highload
+        rules:
+          - alert: AnomalyBurst
+            expr: sum(increase(analyze_anomalies_total[1m])) > 5
+            labels:
+              severity: warning
+            annotations:
+              summary: "Больше пяти аномалий за минуту"
