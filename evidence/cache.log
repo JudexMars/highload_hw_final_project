@@ -1,6 +1,6 @@
-HIT    n=5000 mean=0.3037 ms median=0.2817 ms p95=0.3703 ms
-BYPASS n=5000 mean=0.3717 ms median=0.3467 ms p95=0.4653 ms
-Mean latency reduction: 18.30%
-HIT    n=5000 server mean=0.0706 ms
-BYPASS n=5000 server mean=0.1290 ms
-Server latency reduction: 45.30%
+HIT    n=5000 mean=0.3249 ms median=0.2894 ms p95=0.4345 ms
+BYPASS n=5000 mean=0.3981 ms median=0.3594 ms p95=0.5627 ms
+Mean latency reduction: 18.40%
+HIT    n=5000 server mean=0.0698 ms
+BYPASS n=5000 server mean=0.1658 ms
+Server latency reduction: 57.88%

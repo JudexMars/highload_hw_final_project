@@ -51,8 +51,8 @@ scrapeConfigs:
         namespaces:
           names: [highload]
     relabel_configs:
-      - source_labels: [__meta_kubernetes_pod_label_app, __meta_kubernetes_pod_container_port_name, __meta_kubernetes_pod_ready]
-        regex: "analyzer;http;true"
+      - source_labels: [__meta_kubernetes_pod_label_app, __meta_kubernetes_pod_container_port_name, __meta_kubernetes_pod_phase]
+        regex: "analyzer;http;Running"
         action: keep
       - source_labels: [__meta_kubernetes_pod_name]
         target_label: pod
@@ -62,7 +62,8 @@ serverFiles:
       - name: highload
         rules:
           - alert: AnomalyBurst
-            expr: sum(increase(analyze_anomalies_total[1m])) > 5
+            # increase extrapolates across scrape boundaries (e.g. 5 becomes 5.45).
+            expr: sum(increase(analyze_anomalies_total[1m])) >= 6
             labels:
               severity: warning
             annotations:

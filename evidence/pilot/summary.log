@@ -1,0 +1,6 @@
+Monotonic duration: 309.864 s, requests: 154914, failures: 0, throughput: 499.94 req/s
+Monotonic duration: 94.851 s, requests: 104309, failures: 0, throughput: 1099.71 req/s
+GET /analyze: 407/408 OK (99.75%), mean 4.83 ms, max 1116.99 ms
+2026-12-21T20:28:43Z  analyzer  READY 2/2
+2026-12-21T20:30:14Z  analyzer  READY 4/4
+2026-12-21T20:35:16Z  analyzer  READY 5/5

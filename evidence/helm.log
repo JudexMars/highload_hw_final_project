@@ -1,4 +1,4 @@
-$ helm -n highload list -o json | python3 -c 'import json,sys
+$ helm --kube-context final-project -n highload list -o json | python3 -c 'import json,sys
 for r in json.load(sys.stdin): print(r["name"], r["chart"], r["status"])'
 board grafana-8.15.0 deployed
 pulse prometheus-31.0.2 deployed

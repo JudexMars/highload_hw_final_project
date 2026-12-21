@@ -1,7 +1,7 @@
 $ set -e
-kubectl -n highload get deploy
-kubectl -n highload get statefulset
-kubectl -n highload get hpa
+kubectl --context final-project -n highload get deploy
+kubectl --context final-project -n highload get statefulset
+kubectl --context final-project -n highload get hpa
 ip=$(minikube -p final-project ip)
 curl -fsS -H 'Host: pulse.test' -H 'Content-Type: application/json' -d '{"timestamp":1797884100000,"cpu":36.4,"rps":790}' "http://$ip/analyze"
 echo
@@ -9,15 +9,15 @@ curl -fsS -H 'Host: pulse.test' "http://$ip/metrics" | grep '^analyze_anomalies_
 curl -fsS 'http://127.0.0.1:19090/api/v1/targets' | python3 -c 'import json,sys; print([(i["labels"]["pod"], i["health"]) for i in json.load(sys.stdin)["data"]["activeTargets"] if i["labels"]["job"]=="analyzer"])'
 curl -fsS 'http://127.0.0.1:13001/api/search' | python3 -c 'import json,sys;print([(i["uid"],i["title"]) for i in json.load(sys.stdin)])'
 NAME                      READY   UP-TO-DATE   AVAILABLE   AGE
-analyzer                  2/2     2            2           20m
-board-grafana             1/1     1            1           23m
-pulse-prometheus-server   1/1     1            1           23m
-redis-master              1/1     1            1           20m
+analyzer                  2/2     2            2           59m
+board-grafana             1/1     1            1           63m
+pulse-prometheus-server   1/1     1            1           63m
+redis-master              1/1     1            1           60m
 NAME                 READY   AGE
-pulse-alertmanager   1/1     23m
+pulse-alertmanager   1/1     63m
 NAME       REFERENCE             TARGETS              MINPODS   MAXPODS   REPLICAS   AGE
-analyzer   Deployment/analyzer   cpu: <unknown>/70%   2         5         2          20m
-{"timestamp":1797884100000,"cpu":36.4,"rps":790,"forecast_cpu":50.148799999999994,"forecast_rps":499.47299999999996,"samples":50,"anomaly":true}
-analyze_anomalies_total 0
-[('analyzer-9b48cb77c-cdh2p', 'up'), ('analyzer-9b48cb77c-gk6hd', 'up')]
+analyzer   Deployment/analyzer   cpu: <unknown>/70%   2         5         2          59m
+{"timestamp":1797884100000,"cpu":36.4,"rps":790,"forecast_cpu":50.37900000000002,"forecast_rps":516.2728,"samples":50,"anomaly":true}
+analyze_anomalies_total 1
+[('analyzer-7766b8bcf5-gc2bv', 'up'), ('analyzer-7766b8bcf5-fq2wr', 'up')]
 [('signals', 'Аномалии и кэш'), ('traffic', 'Нагрузка и задержка')]

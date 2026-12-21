@@ -7,6 +7,8 @@ import time
 import gevent
 from locust import FastHttpUser, events, task
 
+from availability import valid_analysis
+
 rate = float(os.environ.get("TARGET_RPS", 500))
 slots = itertools.count()
 start = None
@@ -43,6 +45,12 @@ class Sensor(FastHttpUser):
             if response.status_code != 200:
                 response.failure(f"HTTP {response.status_code}")
                 return
-            result = response.json()
-            if any(result.get(key) != value for key, value in payload.items()):
+            try:
+                result = response.json()
+            except ValueError:
+                response.failure("invalid JSON")
+                return
+            if not valid_analysis(result):
+                response.failure("expected analysis on a full window")
+            elif any(result.get(key) != value for key, value in payload.items()):
                 response.failure("wrong event returned")

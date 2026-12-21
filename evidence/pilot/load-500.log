@@ -1,0 +1,19 @@
+[2026-12-21 20:28:44,532] colima-minikube-lab/INFO/locust.main: Starting Locust 2.37.10
+[2026-12-21 20:28:44,532] colima-minikube-lab/INFO/locust.main: Run time limit set to 310 seconds
+[2026-12-21 20:28:44,533] colima-minikube-lab/INFO/locust.runners: Ramping to 25 users at a rate of 25.00 per second
+[2026-12-21 20:28:44,533] colima-minikube-lab/INFO/locust.runners: All users spawned: {"Sensor": 25} (25 total users)
+[2026-12-21 20:33:54,260] colima-minikube-lab/INFO/locust.main: --run-time limit reached, shutting down
+Monotonic duration: 309.864 s, requests: 154914, failures: 0, throughput: 499.94 req/s
+[2026-12-21 20:33:54,296] colima-minikube-lab/INFO/locust.main: Shutting down (exit code 0)
+Type     Name                                                                          # reqs      # fails |    Avg     Min     Max    Med |   req/s  failures/s
+--------|----------------------------------------------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+POST     /analyze                                                                      154914     0(0.00%) |      1       0    1668      1 |  500.17        0.00
+--------|----------------------------------------------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+         Aggregated                                                                    154914     0(0.00%) |      1       0    1668      1 |  500.17        0.00
+
+Response time percentiles (approximated)
+Type     Name                                                                                  50%    66%    75%    80%    90%    95%    98%    99%  99.9% 99.99%   100% # reqs
+--------|--------------------------------------------------------------------------------|--------|------|------|------|------|------|------|------|------|------|------|------
+POST     /analyze                                                                                1      1      1      1      1      2      3      7     73   1100   1700 154914
+--------|--------------------------------------------------------------------------------|--------|------|------|------|------|------|------|------|------|------|------|------
+         Aggregated                                                                              1      1      1      1      1      2      3      7     73   1100   1700 154914

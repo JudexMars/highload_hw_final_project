@@ -1,4 +1,4 @@
-$ kubectl -n highload exec deploy/redis-master -- redis-cli CONFIG GET maxmemory maxmemory-policy
+$ kubectl --context final-project -n highload exec deploy/redis-master -- redis-cli CONFIG GET maxmemory maxmemory-policy
 maxmemory
 134217728
 maxmemory-policy

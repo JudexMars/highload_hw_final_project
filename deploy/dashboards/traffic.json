@@ -103,7 +103,7 @@
     },
     {
       "id": 3,
-      "title": "Готовые реплики в Prometheus",
+      "title": "Реплики сервиса и связь с Redis",
       "type": "timeseries",
       "datasource": {
         "type": "prometheus",
@@ -118,8 +118,13 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum(up{job=\"analyzer\"})",
-          "legendFormat": "Реплики"
+          "expr": "sum(up{job=\"analyzer\"}) or vector(0)",
+          "legendFormat": "Доступны /metrics"
+        },
+        {
+          "refId": "B",
+          "expr": "sum(analyze_redis_up{job=\"analyzer\"}) or vector(0)",
+          "legendFormat": "Успешный PING Redis"
         }
       ],
       "fieldConfig": {
@@ -127,8 +132,7 @@
           "unit": "short",
           "min": 0,
           "color": {
-            "mode": "fixed",
-            "fixedColor": "green"
+            "mode": "palette-classic"
           },
           "custom": {
             "lineWidth": 2,
@@ -143,7 +147,7 @@
         "legend": {
           "displayMode": "list",
           "placement": "bottom",
-          "showLegend": false
+          "showLegend": true
         }
       }
     },

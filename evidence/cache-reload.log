@@ -1,0 +1,32 @@
+$ set -euo pipefail
+ip=$(minikube -p final-project ip)
+check_latest(){
+  curl -fsS -H 'Host: pulse.test' -D "$1.headers" "http://$ip/analyze" > "$1.json"
+  grep -i '^x-cache:' "$1.headers" | tr -d '\r'
+}
+check_latest prime >/dev/null
+printf 'Before rollout  '
+check_latest before
+grep -iq '^x-cache: hit' before.headers
+CHART_DIR="$PWD/charts" MONITOR_NODE=final-project bash deploy/install.sh > reinstall.log 2>&1
+grep 'successfully rolled out' reinstall.log
+printf 'After rollout   '
+check_latest after
+grep -iq '^x-cache: miss' after.headers
+cmp before.json after.json
+printf 'Second read     '
+check_latest next
+grep -iq '^x-cache: hit' next.headers
+cmp after.json next.json
+cat after.json
+echo
+kubectl --context final-project -n highload exec deploy/redis-master -- redis-cli LLEN highload:events
+Before rollout  X-Cache: HIT
+deployment "redis-master" successfully rolled out
+deployment "analyzer" successfully rolled out
+deployment "board-grafana" successfully rolled out
+deployment "pulse-prometheus-server" successfully rolled out
+After rollout   X-Cache: MISS
+Second read     X-Cache: HIT
+{"timestamp":1797885946890,"cpu":48.95,"rps":484.78,"forecast_cpu":50.27679999999999,"forecast_rps":496.8293999999999,"samples":50,"anomaly":false}
+51

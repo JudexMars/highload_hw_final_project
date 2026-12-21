@@ -1,17 +1,17 @@
 #!/usr/bin/env bash
-# Prime the 50-sample window before starting the probes.
 set -euo pipefail
 profile=${PROFILE:-final-project}
 node=$(minikube -p "$profile" ip)
 k=(kubectl --context "$profile" -n highload)
-mkdir -p evidence
-for i in {1..51}; do
-  curl -fsS -H 'Host: pulse.test' -H 'Content-Type: application/json' \
-    -d "{\"timestamp\":$(date +%s)000,\"cpu\":50,\"rps\":500}" "http://$node/analyze" > /dev/null
-done
+mkdir -p results
+out=$(mktemp -d "$PWD/results/$(date -u +%Y%m%dT%H%M%SZ)-XXXXXX")
+echo "Run directory: $out"
+
+# Prime the full window before starting GET probes.
+bash load/warmup.sh "$node"
 
 monitor() {
-  while true; do
+  while [[ ! -e "$out/stop1100.txt" ]]; do
     date -u +%FT%TZ
     "${k[@]}" get hpa analyzer --no-headers
     "${k[@]}" get deploy analyzer --no-headers
@@ -19,17 +19,24 @@ monitor() {
   done
 }
 
-date +%s > evidence/start.txt
-monitor > evidence/scaling.log &
+date +%s > "$out/start.txt"
+monitor > "$out/scaling.log" &
 monitor_pid=$!
-python3 load/availability.py "$node" 400 > evidence/availability.csv &
+python3 load/availability.py "$node" "$out" > "$out/availability.csv" &
 probe_pid=$!
 trap 'kill "$monitor_pid" "$probe_pid" 2>/dev/null || true' EXIT
-bash load/run.sh 500 310
-date +%s > evidence/stop500.txt
-bash load/run.sh 1100 95
-date +%s > evidence/stop1100.txt
+until [[ -s "$out/availability.csv" ]]; do
+  kill -0 "$probe_pid"
+  sleep 0.1
+done
+bash load/run.sh 500 310 "$out"
+date +%s > "$out/stop500.txt"
+bash load/run.sh 1100 95 "$out"
+date +%s > "$out/stop1100.txt"
 wait "$probe_pid"
-kill "$monitor_pid"
+wait "$monitor_pid"
 trap - EXIT
-python3 load/cache.py "$node" | tee evidence/cache.log
+python3 load/cache.py "$node" | tee "$out/cache.log"
+python3 load/cache.py "$node" --parallel | tee "$out/parallel-cache.log"
+python3 load/summary.py "$out" --finalize
+echo "Complete: $out"

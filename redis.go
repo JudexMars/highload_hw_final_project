@@ -9,9 +9,9 @@ import (
 	"github.com/redis/go-redis/v9"
 )
 
-type service struct {
-	db   *redis.Client
-	jobs chan job
+type analyzer struct {
+	redisClient *redis.Client
+	jobs        chan analysisJob
 }
 
 const (
@@ -20,7 +20,7 @@ const (
 )
 
 // One statement orders POSTs across replicas, invalidates the cached read,
-// and returns this writer's own snapshot (current event + window).
+// and returns this writer's own snapshot (current measurement + history).
 var appendEvent = redis.NewScript(`
  redis.call("LPUSH", KEYS[1], ARGV[1])
  redis.call("LTRIM", KEYS[1], 0, ARGV[2])
@@ -28,48 +28,48 @@ var appendEvent = redis.NewScript(`
  return redis.call("LRANGE", KEYS[1], 0, ARGV[2])
 `)
 
-func (s *service) record(ctx context.Context, e event) (analysis, error) {
-	payload, err := json.Marshal(e)
+func (s *analyzer) record(ctx context.Context, input measurement) (analysisResult, error) {
+	payload, err := json.Marshal(input)
 	if err != nil {
-		return analysis{}, err
+		return analysisResult{}, err
 	}
-	rows, err := appendEvent.Run(ctx, s.db, []string{eventsKey, cacheKey}, payload, window).StringSlice()
+	encodedEvents, err := appendEvent.Run(ctx, s.redisClient, []string{eventsKey, cacheKey}, payload, windowSize).StringSlice()
 	if err != nil {
-		return analysis{}, err
+		return analysisResult{}, err
 	}
-	return s.compute(ctx, rows)
+	return s.compute(ctx, encodedEvents)
 }
 
 var errEmpty = errors.New("empty event stream")
 
-func (s *service) snapshot(ctx context.Context, db redis.Cmdable) ([]byte, error) {
-	rows, err := db.LRange(ctx, eventsKey, 0, window).Result()
+func (s *analyzer) snapshot(ctx context.Context, redisClient redis.Cmdable) ([]byte, error) {
+	encodedEvents, err := redisClient.LRange(ctx, eventsKey, 0, windowSize).Result()
 	if err != nil {
 		return nil, err
 	}
-	if len(rows) == 0 {
+	if len(encodedEvents) == 0 {
 		return nil, errEmpty
 	}
-	result, err := s.compute(ctx, rows)
+	result, err := s.compute(ctx, encodedEvents)
 	if err != nil {
 		return nil, err
 	}
 	return json.Marshal(result)
 }
 
-func (s *service) latest(ctx context.Context, bypass bool) ([]byte, string, error) {
-	if bypass {
-		payload, err := s.snapshot(ctx, s.db)
+func (s *analyzer) latest(ctx context.Context, bypassCache bool) ([]byte, string, error) {
+	if bypassCache {
+		payload, err := s.snapshot(ctx, s.redisClient)
 		return payload, "BYPASS", err
 	}
-	payload, err := s.db.Get(ctx, cacheKey).Bytes()
+	payload, err := s.redisClient.Get(ctx, cacheKey).Bytes()
 	if !errors.Is(err, redis.Nil) {
 		return payload, "HIT", err
 	}
 
 	// A concurrent POST after LRANGE makes our snapshot too old to cache.
 	// The response still represents a valid instant during this GET.
-	err = s.db.Watch(ctx, func(tx *redis.Tx) error {
+	err = s.redisClient.Watch(ctx, func(tx *redis.Tx) error {
 		var readErr error
 		payload, readErr = s.snapshot(ctx, tx)
 		if readErr != nil {

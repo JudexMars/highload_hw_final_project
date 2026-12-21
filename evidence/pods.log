@@ -1,12 +1,12 @@
-$ kubectl -n highload get pods && kubectl -n highload get hpa
-NAME                                      READY   STATUS    RESTARTS   AGE
-analyzer-f57795c5-5gpcx                   1/1     Running   0          4m42s
-analyzer-f57795c5-7dsl9                   1/1     Running   0          3m29s
-analyzer-f57795c5-rhbw6                   1/1     Running   0          4m42s
-analyzer-f57795c5-rj9c8                   1/1     Running   0          31s
-board-grafana-86956b64c5-jfc95            1/1     Running   0          17m
-pulse-alertmanager-0                      1/1     Running   0          18m
-pulse-prometheus-server-7497bfb6c-46fgv   1/1     Running   0          15m
-redis-master-7bbd4bbf8f-984c5             1/1     Running   0          15m
+$ kubectl --context final-project -n highload get pods && kubectl --context final-project -n highload get hpa
+NAME                                       READY   STATUS    RESTARTS   AGE
+analyzer-7766b8bcf5-8j7vh                  1/1     Running   0          37s
+analyzer-7766b8bcf5-fq2wr                  1/1     Running   0          7m10s
+analyzer-7766b8bcf5-gc2bv                  1/1     Running   0          7m10s
+analyzer-7766b8bcf5-xbpc5                  1/1     Running   0          3m34s
+board-grafana-99cd977f9-2fpjg              1/1     Running   0          18m
+pulse-alertmanager-0                       1/1     Running   0          70m
+pulse-prometheus-server-68b9994877-c9c2r   1/1     Running   0          18m
+redis-master-7bbd4bbf8f-984c5              1/1     Running   0          67m
 NAME       REFERENCE             TARGETS        MINPODS   MAXPODS   REPLICAS   AGE
-analyzer   Deployment/analyzer   cpu: 82%/70%   2         5         4          14m
+analyzer   Deployment/analyzer   cpu: 78%/70%   2         5         4          66m

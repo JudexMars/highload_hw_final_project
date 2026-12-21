@@ -1,0 +1,4 @@
+20:37:56Z  baseline   increase=0.000  rule=inactive  receiver=False
+20:38:08Z  5 spikes   increase=5.432  rule=inactive  receiver=False
+20:38:16Z  6 spikes   increase=6.432  rule=firing    receiver=True
+20:39:05Z  recovery   increase=0.000  rule=inactive  receiver=False

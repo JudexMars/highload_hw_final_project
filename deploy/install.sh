@@ -22,6 +22,13 @@ if [[ -n ${MONITOR_NODE:-} ]]; then
   board_args=(--set "nodeSelector.kubernetes\\.io/hostname=$MONITOR_NODE")
 fi
 
+# ConfigMap reload sidecars are disabled. Roll pods when their inputs change.
+config_hash() {
+  sha256sum "$@" | sha256sum | cut -d' ' -f1
+}
+prom_args+=(--set-string "server.podAnnotations.configHash=$(config_hash deploy/prometheus.yaml)")
+board_args+=(--set-string "podAnnotations.configHash=$(config_hash deploy/grafana.yaml deploy/dashboards/*.json)")
+
 minikube -p "$profile" status
 docker build -t analyzer:lab .
 minikube -p "$profile" image load analyzer:lab --daemon --overwrite
@@ -50,4 +57,19 @@ for app in analyzer board-grafana pulse-prometheus-server; do
   "${k[@]}" rollout status "deployment/$app" --timeout=10m
 done
 "${k[@]}" rollout status statefulset/pulse-alertmanager --timeout=10m
+if [[ -n "$existing" ]]; then
+  # The old image may have cached an answer with different threshold logic.
+  # rollout status omits terminating pods. A draining GET can still fill the cache.
+  deadline=$((SECONDS + 90))
+  while true; do
+    draining=$("${k[@]}" get pods -l app=analyzer --request-timeout=5s -o jsonpath='{.items[*].metadata.deletionTimestamp}')
+    [[ -z "$draining" ]] && break
+    if (( SECONDS >= deadline )); then
+      echo 'Analyzer pods are still terminating, cache invalidation postponed' >&2
+      exit 1
+    fi
+    sleep 1
+  done
+  "${k[@]}" exec deploy/redis-master -- redis-cli DEL highload:latest
+fi
 "${k[@]}" get pods,ingress,hpa

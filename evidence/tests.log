@@ -1,10 +1,33 @@
-$ go test -race -v -count=1 ./...
+$ go test -mod=readonly -race -v -count=1 ./...
+=== RUN   TestGroupedBoundary
+--- PASS: TestGroupedBoundary (0.00s)
 === RUN   TestStrictThreshold
---- PASS: TestStrictThreshold (0.00s)
+--- PASS: TestStrictThreshold (0.07s)
+=== RUN   TestConstantBaseline
+--- PASS: TestConstantBaseline (0.00s)
 === RUN   TestSynthetic
-    analysis_test.go:66: n=5000 after warmup=50, seed=42; 100% - MAPE: CPU 96.22%, RPS 96.25%
-    analysis_test.go:67: detected 50/50 spikes; false positives 408/4950 (8.24%)
---- PASS: TestSynthetic (2.61s)
+    analysis_test.go:99: n=5000 after warmup=50, seed=42; 100% - MAPE: CPU 96.22%, RPS 96.25%
+    analysis_test.go:100: detected 50/50 spikes; false positives 408/4950 (8.24%)
+--- PASS: TestSynthetic (0.02s)
+=== RUN   TestInitialMetrics
+--- PASS: TestInitialMetrics (0.00s)
+=== RUN   TestRedisUnavailableAndRecovery
+redis: 2026/12/21 23:32:21 pool.go:426: redis: connection pool: failed to dial after 1 attempts: dial tcp 127.0.0.1:53942: connect: connection refused
+redis: 2026/12/21 23:32:21 pool.go:426: redis: connection pool: failed to dial after 1 attempts: dial tcp 127.0.0.1:53942: connect: connection refused
+2026/12/21 23:32:21 GET /analyze unavailable: dial tcp 127.0.0.1:53942: connect: connection refused
+redis: 2026/12/21 23:32:21 pool.go:426: redis: connection pool: failed to dial after 1 attempts: dial tcp 127.0.0.1:53942: connect: connection refused
+2026/12/21 23:32:21 GET /analyze unavailable: dial tcp 127.0.0.1:53942: connect: connection refused
+redis: 2026/12/21 23:32:21 pool.go:426: redis: connection pool: failed to dial after 1 attempts: dial tcp 127.0.0.1:53942: connect: connection refused
+2026/12/21 23:32:21 POST /analyze unavailable: dial tcp 127.0.0.1:53942: connect: connection refused
+--- PASS: TestRedisUnavailableAndRecovery (0.43s)
+=== RUN   TestPostInterruptedAfterAppend
+=== RUN   TestPostInterruptedAfterAppend/cancel
+2026/12/21 23:32:21 POST /analyze unavailable: context canceled
+=== RUN   TestPostInterruptedAfterAppend/worker_failure
+2026/12/21 23:32:22 POST /analyze unavailable: analysis failed
+--- PASS: TestPostInterruptedAfterAppend (0.13s)
+    --- PASS: TestPostInterruptedAfterAppend/cancel (0.07s)
+    --- PASS: TestPostInterruptedAfterAppend/worker_failure (0.06s)
 === RUN   TestSimultaneousWriters
 --- PASS: TestSimultaneousWriters (0.03s)
 === RUN   TestWindowAndCacheAcrossReplicas
@@ -12,4 +35,13 @@ $ go test -race -v -count=1 ./...
 === RUN   TestConcurrentCacheFill
 --- PASS: TestConcurrentCacheFill (0.01s)
 PASS
-ok  	github.com/JudexMars/highload_hw_final_project	4.167s
+ok  	github.com/JudexMars/highload_hw_final_project	2.212s
+$ go vet -mod=readonly ./...
+$ python3 -B -m unittest discover -s load -v
+test_incomplete_or_short_run (test_measurements.MeasurementTests.test_incomplete_or_short_run) ... ok
+test_validate_get (test_measurements.MeasurementTests.test_validate_get) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.004s
+
+OK
